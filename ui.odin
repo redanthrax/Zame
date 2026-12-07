@@ -9,14 +9,27 @@ Msg :: union {
 
 Quit_Clicked :: struct {}
 
+th: ^skald.Theme
+
 init :: proc() -> State {return {}}
 
 sidebar :: proc(s: State, ctx: ^skald.Ctx(Msg)) -> skald.View {
-	return skald.col()
+	return skald.col(
+		skald.text("Sidebar", th.color.fg, th.font.size_md),
+		width = 200,
+		bg = th.color.primary,
+	)
+}
+
+mainview :: proc(s: State, ctx: ^skald.Ctx(Msg)) -> skald.View {
+	return skald.flex(
+		1,
+		skald.col(skald.text("Main", th.color.fg, th.font.size_md), padding = th.spacing.md),
+	)
 }
 
 view :: proc(s: State, ctx: ^skald.Ctx(Msg)) -> skald.View {
-	th := ctx.theme
+	th = ctx.theme
 
 	menu := skald.menu_bar(
 		ctx,
@@ -34,22 +47,9 @@ view :: proc(s: State, ctx: ^skald.Ctx(Msg)) -> skald.View {
 
 	return skald.col(
 		menu,
-		skald.row(
-			skald.col(
-				skald.text("Sidebar", th.color.fg, th.font.size_md),
-				width = 200,
-				padding = th.spacing.md,
-				bg = th.color.surface,
-			),
-			skald.flex(
-				1,
-				skald.col(
-					skald.text("Main", th.color.fg, th.font.size_md),
-					padding = th.spacing.md,
-				),
-			),
-			cross_align = .Stretch,
-		),
+		skald.divider(ctx, thickness = 2, color = th.color.primary),
+		skald.flex(1, skald.row(sidebar(s, ctx), mainview(s, ctx), cross_align = .Stretch)),
+		cross_align = .Stretch,
 	)
 }
 
